@@ -1,1 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài thực hành CSS cơ bản – Lab 04</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #1e293b;
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
 
+    main {
+      max-width: 48rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    header, section {
+      margin-bottom: 1rem;
+      padding: clamp(1rem, 4vw, 2rem);
+      border-radius: 12px;
+      background: white;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+      color: #163d70;
+    }
+
+    .avatar {
+      border-radius: 50%;
+    }
+
+    a {
+      color: #17519b;
+    }
+
+    li + li {
+      margin-top: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bài thực hành CSS cơ bản – Lab 04</h1>
+      <img class="avatar" src="https://github.com/tanseo2983.png?size=160"
+           alt="Ảnh đại diện GitHub" width="80" height="80">
+      <p>
+        <strong>Họ và tên:</strong> Trần Hoàng Tân<br>
+        <strong>Mã số sinh viên:</strong> 87243020285<br>
+        <strong>Lớp học phần:</strong> 26C3INF50902701
+      </p>
+      <p><a href="https://github.com/tanseo2983">GitHub cá nhân</a></p>
+      <p>Lab 04 giúp em thực hành cách dùng CSS để định dạng nội dung HTML,
+         từ màu sắc và kiểu chữ đến khoảng cách và bố cục của trang web.</p>
+    </header>
+
+    <section>
+      <h2>Danh sách bài thực hành</h2>
+      <ul>
+        <li><a href="Lab04/lab04-exercise01.html">4.1 — CSS nội tuyến</a></li>
+        <li><a href="Lab04/lab04-exercise02.html">4.2 — CSS nhúng</a></li>
+        <li><a href="Lab04/lab04-exercise03.html">4.3 — CSS bên ngoài</a></li>
+        <li><a href="Lab04/lab04-exercise04.html">4.4 — Bộ chọn phần tử, class và ID</a></li>
+        <li><a href="Lab04/lab04-exercise05.html">4.5 — Bộ chọn thuộc tính</a></li>
+        <li><a href="Lab04/lab04-exercise06.html">4.6 — Trạng thái liên kết và danh sách</a></li>
+        <li><a href="Lab04/lab04-exercise07.html">4.7 — Bộ chọn theo ngữ cảnh</a></li>
+        <li><a href="Lab04/lab04-exercise08.html">4.8 — Thứ tự ưu tiên CSS</a></li>
+        <li><a href="Lab04/lab04-exercise09.html">4.9 — Đường viền, margin và padding</a></li>
+        <li><a href="Lab04/lab04-exercise10.html">4.10 — Ảnh nền và vị trí nền</a></li>
+        <li><a href="Lab04/lab04-exercise11.html">4.11 — Cỡ chữ</a></li>
+        <li><a href="Lab04/lab04-exercise12.html">4.12 — Font chữ</a></li>
+        <li><a href="Lab04/lab04-exercise13.html">4.13 — Định dạng đoạn văn</a></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Kiến thức đã học</h2>
+      <p>Em đã thực hành ba cách thêm CSS, cách dùng bộ chọn để định dạng
+         đúng phần tử và cách xác định quy tắc nào được ưu tiên.
+         Em cũng đã thử chỉnh khoảng cách, đường viền, hình nền,
+         cỡ chữ, font chữ và cách trình bày đoạn văn.</p>
+    </section>
+
+    <section>
+      <h2>Tự đánh giá</h2>
+      <p>Qua Lab 04, em hiểu rõ hơn cách CSS tác động lên từng phần của trang web.
+         Bài 4.2 khiến em phải kiểm tra kỹ vì thuộc tính style trên tiêu đề
+         ảnh hưởng đến kết quả của quy tắc trong phần head.
+         Bài 4.9 giúp em phân biệt khoảng đệm bên trong, đường viền và khoảng cách
+         bên ngoài phần tử. Em có thể áp dụng các kỹ thuật này để trình bày
+         tên sản phẩm, giá và nút mua trên trang bán hàng sao cho dễ đọc.
+         Khi làm bài tiếp theo, em muốn luyện thêm cách kiểm tra thứ tự
+         ưu tiên của CSS và điều chỉnh bố cục cho màn hình điện thoại.</p>
+    </section>
+  </main>
+</body>
+</html>
