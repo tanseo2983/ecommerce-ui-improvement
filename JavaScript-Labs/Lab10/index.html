@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Lab 10 – JavaScript 3: jQuery</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      /* Bảng màu Dark Luxury: Ngọc bích + Vàng Gold + Trắng */
+      --bg-dark: #060d0b;
+      --bg-card: rgba(13, 27, 23, 0.72);
+      --bg-card-hover: rgba(18, 38, 32, 0.9);
+      
+      --jade-bright: #10b981;
+      --jade-deep: #047857;
+      --jade-glow: rgba(16, 185, 129, 0.22);
+      
+      --gold-light: #fde68a;
+      --gold-main: #d4af37;
+      --gold-deep: #b45309;
+      --gold-glow: rgba(212, 175, 55, 0.28);
+      
+      --text-white: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 55, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      /* Hiệu ứng ánh sáng Gradient nền tối kết hợp Ngọc bích và Gold */
+      background-image: 
+        radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(212, 175, 55, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(4, 120, 87, 0.14) 0%, transparent 48%);
+      background-attachment: fixed;
+      color: var(--text-white);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Animation xuất hiện mượt mà khi tải trang */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shimmerGold {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    main {
+      max-width: 58rem;
+      margin: 2.75rem auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Card nền tối hiệu ứng kính mờ (Glassmorphism) */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: clamp(1.35rem, 4vw, 2.35rem);
+      margin-bottom: 1.75rem;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.65);
+      animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.12s; }
+    .bottom-grid .card:nth-child(1) { animation-delay: 0.24s; }
+    .bottom-grid .card:nth-child(2) { animation-delay: 0.32s; }
+
+    .card:hover {
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    /* Header Card với đường viền trên Gradient Ngọc Bích - Vàng Gold */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--jade-bright), var(--gold-main), var(--gold-light), var(--jade-bright));
+      background-size: 200% 200%;
+      animation: shimmerGold 6s ease infinite;
+    }
+
+    .badge-lab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(212, 175, 55, 0.14));
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    /* Tiêu đề chính Gradient Trắng -> Vàng Gold */
+    h1 {
+      margin: 0 0 1.5rem 0;
+      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #ffffff 30%, var(--gold-light) 70%, var(--gold-main) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Khối thông tin sinh viên */
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      padding: 1.25rem;
+      background: rgba(6, 13, 11, 0.65);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-radius: 16px;
+      margin-bottom: 1.35rem;
+      flex-wrap: wrap;
+      transition: all 0.3s ease;
+    }
+
+    .profile-box:hover {
+      border-color: var(--border-gold);
+      box-shadow: 0 8px 25px -8px var(--jade-glow);
+    }
+
+    .avatar-ring {
+      padding: 3px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-main), var(--jade-bright));
+      box-shadow: 0 0 20px var(--gold-glow);
+      flex-shrink: 0;
+      display: flex;
+    }
+
+    .avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--bg-dark);
+      display: block;
+    }
+
+    .student-info {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .student-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-white);
+      margin: 0 0 0.3rem 0;
+    }
+
+    .student-meta {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .student-meta strong {
+      color: var(--jade-bright);
+      font-weight: 600;
+    }
+
+    .student-meta span {
+      display: inline-block;
+      margin-right: 1.1rem;
+    }
+
+    /* Nút GitHub ánh vàng Gold */
+    .btn-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.65rem 1.2rem;
+      background: linear-gradient(135deg, var(--gold-main) 0%, #eab308 100%);
+      color: #060d0b;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px var(--gold-glow);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-github:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.45);
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 100%);
+    }
+
+    .intro-text {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.975rem;
+    }
+
+    /* Tiêu đề các Section */
+    h2 {
+      margin: 0 0 1.35rem 0;
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 1.25em;
+      background: linear-gradient(180deg, var(--gold-main), var(--jade-bright));
+      border-radius: 4px;
+      box-shadow: 0 0 10px var(--jade-glow);
+    }
+
+    /* Lưới danh sách bài tập */
+    .exercise-grid {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .exercise-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.9rem 1.05rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text-white);
+      font-weight: 500;
+      font-size: 0.925rem;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Hiệu ứng vệt sáng khi hover thẻ bài tập */
+    .exercise-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent, rgba(212, 175, 55, 0.08), rgba(16, 185, 129, 0.12), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.55s ease;
+    }
+
+    .exercise-link:hover::after {
+      transform: translateX(100%);
+    }
+
+    .exercise-link:hover {
+      border-color: var(--border-gold);
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.3), 0 0 0 1px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Số thứ tự bài tập màu Ngọc bích -> Hover chuyển sang Vàng Gold */
+    .ex-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.45rem;
+      height: 1.9rem;
+      padding: 0 0.5rem;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--jade-bright);
+      font-weight: 700;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .exercise-link:hover .ex-num {
+      background: linear-gradient(135deg, var(--gold-main), #eab308);
+      border-color: var(--gold-light);
+      color: #060d0b;
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    .ex-title {
+      flex: 1;
+      transition: color 0.25s ease;
+    }
+
+    .exercise-link:hover .ex-title {
+      color: var(--gold-light);
+    }
+
+    .ex-arrow {
+      color: var(--jade-bright);
+      font-size: 0.95rem;
+      opacity: 0.65;
+      transition: transform 0.3s ease, color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .exercise-link:hover .ex-arrow {
+      color: var(--gold-main);
+      opacity: 1;
+      transform: translateX(4px);
+    }
+
+    /* Hai cột dưới cùng */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .bottom-grid .card {
+      margin-bottom: 0;
+    }
+
+    .bottom-grid p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      text-align: justify;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        margin: 1.5rem auto;
+      }
+      .btn-github {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  
+.exercise-grid {grid-template-columns: repeat(2,minmax(0,1fr));}
+.ex-num{flex-shrink:0;}
+@media(max-width:650px){.exercise-grid,.bottom-grid{grid-template-columns:1fr;}.student-info{min-width:0;}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+</style>
+<link href="https://tanseo2983.github.io/ecommerce-ui-improvement/CSS-CoBan/favicon-logo-tan.png" rel="icon" type="image/png"/></head>
+<body>
+<main><a class="btn-github" href="../index.html" style="margin-bottom: 1.25rem;">← Trang chủ JavaScript Labs</a>
+<header class="card hero-card">
+<span class="badge-lab">✦ Thực hành Web Frontend • Lab 10</span>
+<h1>Lab 10 – JavaScript 3: jQuery</h1>
+<div class="profile-box">
+<div class="avatar-ring">
+<img alt="Ảnh đại diện GitHub" class="avatar" height="76" src="https://github.com/tanseo2983.png?size=160" width="76"/>
+</div>
+<div class="student-info">
+<p class="student-name">Trần Hoàng Tân</p>
+<p class="student-meta">
+<span><strong>MSSV:</strong> 87243020285</span>
+<span><strong>Lớp:</strong> 26C3INF50902701</span>
+</p>
+</div>
+<a class="btn-github" href="https://github.com/tanseo2983" rel="noopener" target="_blank">
+<svg fill="currentColor" height="16" viewBox="0 0 24 24" width="16">
+<path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
+</svg>
+          GitHub cá nhân
+        </a>
+</div>
+<p class="intro-text">Lab 10 giúp em thực hành thư viện jQuery để truy xuất phần tử, xử lý sự kiện, thao tác DOM, tạo hiệu ứng chuyển động và lấy dữ liệu bất đồng bộ từ Web Service.</p>
+</header>
+<section class="card">
+<h2>Danh sách bài thực hành</h2>
+<ul class="exercise-grid"><li><a class="exercise-link" href="lab10-walkthrough01.html"><span class="ex-num">10.1</span><span class="ex-title">Set Up jQuery</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough01.html"><span class="ex-num">10.2</span><span class="ex-title">Basic Selectors</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough03.html"><span class="ex-num">10.3</span><span class="ex-title">Advanced Selectors</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough04.html"><span class="ex-num">10.4</span><span class="ex-title">jQuery Listeners</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough05.html"><span class="ex-num">10.5</span><span class="ex-title">Inserting DOM Elements</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough06.html"><span class="ex-num">10.6</span><span class="ex-title">Simple jQuery Animation</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough07.html"><span class="ex-num">10.7</span><span class="ex-title">More jQuery Animation</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough08.html"><span class="ex-num">10.8</span><span class="ex-title">Complex Animations</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough09.html"><span class="ex-num">10.9</span><span class="ex-title">GET Requests</span><span class="ex-arrow">→</span></a></li>
+<li><a class="exercise-link" href="lab10-walkthrough10.html"><span class="ex-num">10.10</span><span class="ex-title">jqXHR Handling</span><span class="ex-arrow">→</span></a></li>
+</ul><p class="intro-text" style="margin-top: 1.2rem; font-size: .85rem;">Lưu ý: Exercise 10.1 và 10.2 sử dụng chung file lab10-walkthrough01.html. Mở Console và nhập jQuery.fn.jquery để kiểm tra phiên bản thư viện ở Exercise 10.1. Exercise 10.9 và 10.10 phụ thuộc vào Web Service bên ngoài; trình duyệt có thể chặn yêu cầu HTTP khi trang chạy qua HTTPS.</p>
+</section>
+<div class="bottom-grid">
+<section class="card">
+<h2>Kiến thức đã học</h2>
+<p>Em đã thực hành tích hợp jQuery từ CDN và file dự phòng, sử dụng Selector cơ bản và nâng cao, đăng ký và hủy sự kiện, chèn phần tử vào DOM, tạo hiệu ứng Fade, Slide và Animate, gửi yêu cầu GET và xử lý phản hồi bằng jqXHR.</p>
+</section>
+<section class="card">
+<h2>Tự đánh giá</h2>
+<p>Tại website Trà Hỷ Phúc, em có thể vận dụng jQuery để tạo hiệu ứng xem nhanh hình ảnh đồ uống, lọc sản phẩm theo khẩu vị, cập nhật giỏ hàng không cần tải lại trang và hiển thị trạng thái tải hoặc lỗi khi khách đặt lại món yêu thích. Em cần luyện thêm kỹ năng kết nối API WooCommerce và xử lý lỗi để các chức năng hoạt động ổn định.</p>
+</section>
+</div>
+</main>
+</body>
+</html>
